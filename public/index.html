@@ -304,7 +304,9 @@ nav.stuck .wordmark .mark{height:27px}
 .hero{
   position:relative; min-height:100svh;
   display:grid; grid-template-rows:1fr auto;
-  padding:0 var(--gutter) 34px;
+  /* top pad keeps the headline clear of the fixed nav on short laptops,
+     where the brand strip pushes the lockup upward */
+  padding:clamp(84px,10.5vh,124px) var(--gutter) 34px;
   overflow:hidden;
 }
 .hero-media{position:absolute;inset:0;z-index:0}
@@ -343,6 +345,34 @@ nav.stuck .wordmark .mark{height:27px}
 .hero-title .l2{
   display:block;
   padding-left:clamp(0px,9vw,180px);
+}
+
+/* Brand strip under the title. The logos arrive in mixed weights and
+   colours, so they are toned down to a common optical height and sit on a
+   shadow that holds them off the photograph. */
+.hero-brands{
+  display:flex; align-items:center; flex-wrap:wrap;
+  gap:clamp(14px,2vw,26px);
+  margin-top:clamp(24px,3.8vh,42px);
+}
+.hero-brands .label{flex:0 0 auto;white-space:nowrap}
+.hero-brand-row{
+  display:flex; align-items:center; flex-wrap:wrap;
+  gap:clamp(18px,3vw,44px);
+  list-style:none;
+  padding-left:clamp(14px,2vw,26px);
+  border-left:1px solid rgba(244,241,234,.22);
+}
+.hero-brand-row img{
+  height:clamp(21px,2.3vw,31px); width:auto;
+  opacity:.9; filter:grayscale(.35) drop-shadow(0 2px 12px rgba(0,0,0,.7));
+  transition:opacity .5s ease, filter .5s ease, transform .5s cubic-bezier(.2,.8,.2,1);
+}
+/* Touch devices never get :hover, so the toned-down state only applies
+   where there is a pointer to restore it. */
+@media (hover:hover){
+  .hero-brand-row img{opacity:.78;filter:grayscale(1) drop-shadow(0 2px 12px rgba(0,0,0,.7))}
+  .hero-brand-row img:hover{opacity:1;filter:grayscale(0) drop-shadow(0 2px 12px rgba(0,0,0,.7));transform:scale(1.06)}
 }
 
 .hero-foot{
@@ -606,9 +636,50 @@ footer{
   .stat{border-right:none;border-bottom:1px solid var(--rule);padding-right:0}
   .stat:last-child{border-bottom:none}
 }
+
+/* ---------- Hero on a phone ----------
+   Full-bleed `cover` crops the 16:9 frame down to a sliver on a portrait
+   screen, so below 760px the image is shown whole at its own aspect ratio
+   and the copy sits in the ink beneath it. */
+@media (max-width:760px){
+  .hero{
+    display:flex; flex-direction:column;
+    padding:0 0 34px;
+  }
+  .hero-media{position:relative;z-index:0;flex:0 0 auto}
+  .hero-media img{
+    width:100%; height:auto; object-fit:contain; transform:none;
+    filter:grayscale(.2) contrast(1.05) brightness(.92) saturate(.95);
+  }
+  /* keep the fixed nav legible over the top of the frame */
+  .hero-media::before{
+    content:''; position:absolute; left:0; right:0; top:0; height:92px; z-index:1;
+    background:linear-gradient(to bottom,rgba(7,8,11,.78),transparent);
+    pointer-events:none;
+  }
+  /* and melt its bottom edge into the page without eating the frame */
+  .hero-media::after{
+    content:''; position:absolute; left:0; right:0; bottom:-1px; height:30%; z-index:1;
+    background:linear-gradient(to bottom,transparent,rgba(7,8,11,.55) 58%,var(--ink));
+    pointer-events:none;
+  }
+  .hero-scrim{display:none}
+  .hero-inner{
+    align-self:auto; flex:1 1 auto;
+    display:grid; align-content:center;
+    padding:clamp(22px,4vh,40px) var(--gutter);
+  }
+  /* float is ignored inside the grid, so park the mark with justify-self */
+  .hero-mark{float:none;justify-self:end;margin-bottom:clamp(14px,2.4vh,24px)}
+  .hero-foot{margin:0 var(--gutter);padding-top:22px}
+}
+
 @media (max-width:620px){
   /* mark alone in the nav — the text lockup would crowd the Order button */
   .wm-text{display:none}
+  /* give the full row to the logos rather than wrapping under the caption */
+  .hero-brands .label{display:none}
+  .hero-brand-row{border-left:none;padding-left:0;gap:clamp(14px,4.4vw,26px)}
 }
 @media (max-width:520px){
   .hero-title .l2{padding-left:0}
@@ -671,6 +742,16 @@ footer{
       Hard Hitta
       <span class="l2 outline">Supplies</span>
     </h1>
+
+    <div class="hero-brands">
+      <span class="label">Now Stocking</span>
+      <ul class="hero-brand-row">
+        <li><img src="/logos/cookies.png" alt="Cookies" width="450" height="188"></li>
+        <li><img src="/logos/stiiizy.png" alt="STIIIZY" width="353" height="169"></li>
+        <li><img src="/logos/ball-family-farms.png" alt="Ball Family Farms" width="413" height="132"></li>
+        <li><img src="/logos/sluggers-hit.png" alt="Sluggers Hit" width="700" height="201"></li>
+      </ul>
+    </div>
   </div>
 
   <div class="hero-foot">
