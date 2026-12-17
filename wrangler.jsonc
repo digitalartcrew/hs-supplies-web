@@ -7,14 +7,21 @@
   // a date newer than the local runtime breaks `wrangler dev` and vitest.
   "compatibility_date": "2026-08-22",
 
-  // Static site is served straight from the assets store. The Worker script
-  // only executes for the Sweed menu prefix, so normal page views cost no
-  // Worker invocations.
+  // The Worker runs first for everything except the brand logos, because the
+  // www -> apex and http -> https 301s live in the Worker (the zone's Redirect
+  // Rules and "Always Use HTTPS" would be the zero-invocation alternative, but
+  // they are dashboard-only config that this repo cannot version).
+  //
+  // Images are the bulk of the request count and never need canonicalising, so
+  // they stay on the asset worker and cost no Worker invocations. HTML, the
+  // sitemap and robots.txt are a handful of requests per visit and do need the
+  // redirect, so they go through the Worker. `env.ASSETS.fetch()` still serves
+  // them from the assets store with the usual html_handling and 404 handling.
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
     "not_found_handling": "404-page",
-    "run_worker_first": ["/menu", "/menu/*"]
+    "run_worker_first": ["/*", "!/logos/*"]
   },
 
   "observability": {

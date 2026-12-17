@@ -251,14 +251,36 @@ prefix, CSP violations, and CORS errors.
 ## 7. SEO
 
 `robots.txt` allows the menu path and points at `sitemap.xml`, which lists the
-home page and the menu entry. The home page carries
-`<link rel="canonical" href="https://hardhitta.supplies/">`.
+home page, the menu entry, `/delivery` and `/potrero-hill-dispensary`.
 
-Open question for Sweed (§2, Q9): whether their pages emit their own canonical
-tags. If they emit canonicals pointing at `sweedpos.com`, the proxied pages will
-de-index in favour of Sweed's domain and may create duplicate-content conflicts.
-Confirm before investing further in menu SEO. Do not assume the Sweed menu
-supports the same SEO surface as the marketing site.
+**Resolved — Sweed canonicals are correct.** The open question for Sweed was
+whether the proxied pages emit canonicals pointing back at `sweedpos.com`, which
+would have de-indexed the menu in favour of their domain. They do not. A crawl
+of `https://hardhitta.supplies/menu` as Googlebot returns:
+
+    <link rel="canonical" href="https://hardhitta.supplies/menu"/>
+
+Sweed honours `X-Forwarded-Host` when building the canonical, so the proxied
+pages self-canonicalise onto our domain. No action needed. Re-check this if
+Sweed ever changes the upstream or the forwarding headers.
+
+### Canonical origin
+
+Search Console previously reported "Alternate page with proper canonical tag"
+because the apex and `www` are both Custom Domains on this Worker and the zone
+does not force HTTPS — so `{http,https} × {apex,www}` all returned 200 with
+identical HTML. The canonical tag is only a hint, so Google crawled all four and
+filed three as duplicates.
+
+`canonicalRedirect()` in `src/index.ts` now 301s every non-canonical origin onto
+`https://hardhitta.supplies` before anything else runs, which is why
+`run_worker_first` covers `/*` rather than just the menu prefix.
+
+The zone-level equivalent — a Redirect Rule for `www` plus **SSL/TLS → Edge
+Certificates → Always Use HTTPS** — would do the same job without a Worker
+invocation, but it is dashboard-only config that cannot be versioned here. If
+those are ever enabled, the Worker rule becomes a harmless no-op and
+`run_worker_first` can go back to `["/menu", "/menu/*"]`.
 
 ---
 

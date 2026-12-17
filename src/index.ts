@@ -58,6 +58,45 @@ const STRIPPED_RESPONSE_HEADERS = [
 const isMenuPath = (pathname: string): boolean =>
   pathname === MENU_PREFIX || pathname.startsWith(`${MENU_PREFIX}/`);
 
+/**
+ * Miniflare injects this on every `wrangler dev` request and the real edge
+ * never sends it. It is the only reliable way to tell the two apart here —
+ * because `routes` declares Custom Domains, `wrangler dev` rewrites the
+ * request URL to `http://hardhitta.supplies/...` rather than leaving it on
+ * localhost, so the hostname alone cannot distinguish dev from production.
+ */
+const DEV_MARKER_HEADER = "mf-original-hostname";
+
+/**
+ * Both the apex and `www` are Custom Domains on this Worker, and the zone does
+ * not force HTTPS, so four origins used to serve byte-identical 200s:
+ * https/http × apex/www. The HTML canonical tag pointed all of them at the
+ * apex, which is only a *hint* — Search Console still crawled the duplicates
+ * and filed them under "Alternate page with proper canonical tag".
+ *
+ * A 301 is a directive rather than a hint, so send one. Returns null when the
+ * request is already canonical, or when the hostname is not one of ours
+ * (*.workers.dev previews) — those must be left alone.
+ */
+function canonicalRedirect(request: Request, url: URL, publicHost: string): URL | null {
+  const isApex = url.hostname === publicHost;
+  const isWww = url.hostname === `www.${publicHost}`;
+  if (!isApex && !isWww) return null; // not a hostname we canonicalise
+
+  // Local dev serves plain HTTP on the production hostname, so upgrading the
+  // scheme there would redirect every request straight back to itself. The www
+  // rule is still safe: `wrangler dev` always presents the apex.
+  const isDev = request.headers.has(DEV_MARKER_HEADER);
+  const needsHttps = url.protocol === "http:" && !isDev;
+
+  if (!isWww && !needsHttps) return null; // already canonical
+
+  const target = new URL(url);
+  if (needsHttps) target.protocol = "https:";
+  target.hostname = publicHost; // strip the www label
+  return target;
+}
+
 /** Status codes whose responses must not carry a body. */
 const BODYLESS_STATUS = new Set([101, 204, 205, 304]);
 
@@ -180,7 +219,7 @@ h1{font-weight:500;letter-spacing:.02em}p{color:#8E93A1;max-width:42ch;line-heig
 a{color:#C9A44C}</style></head><body><div>
 <h1>Our menu is taking a moment</h1>
 <p>We can't reach the live menu right now. Please try again shortly, or call us
-on <a href="tel:+16288005700">(628) 800-5700</a> and we'll take care of you.</p>
+on <a href="tel:+14152351914">(415) 235-1914</a> and we'll take care of you.</p>
 <p><a href="/">Return to hardhitta.supplies</a></p>
 </div></body></html>`,
     {
@@ -196,6 +235,23 @@ on <a href="tel:+16288005700">(628) 800-5700</a> and we'll take care of you.</p>
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
+
+    const canonical = canonicalRedirect(request, url, env.PUBLIC_HOST);
+    if (canonical) {
+      // 301 is the signal Google acts on, but it lets a client downgrade the
+      // method to GET — that would silently drop a cart POST arriving on www.
+      // 308 is the method-preserving equivalent and Google treats the two
+      // identically for canonicalisation.
+      const safeMethod = request.method === "GET" || request.method === "HEAD";
+      return new Response(null, {
+        status: safeMethod ? 301 : 308,
+        headers: {
+          Location: canonical.toString(),
+          // Let the edge and browsers remember it; short enough to back out of.
+          "Cache-Control": "public, max-age=3600",
+        },
+      });
+    }
 
     if (isMenuPath(url.pathname)) {
       return proxyToSweed(request, env);

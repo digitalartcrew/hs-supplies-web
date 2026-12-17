@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Page Not Found | Hard Hitta Supplies</title>
+<!-- A 404 should never be indexed, and Cloudflare serves this with a real 404
+     status (see not_found_handling in wrangler.jsonc), so the noindex is belt
+     and braces for anything that renders it out of context. -->
+<meta name="robots" content="noindex, follow">
+<meta name="theme-color" content="#07080B">
+
+<link rel="icon" type="image/png" href="https://res.cloudinary.com/dcfagqjvf/image/upload/c_crop,x_392,y_114,w_1495,h_1228/c_pad,w_64,h_64,b_rgb:07080B/f_png/v1795586308/hard-hitta-supplies/hhnoback.png">
+
+<style>
+:root{
+  --ink:#07080B; --paper:#F4F1EA; --muted:#8E93A1;
+  --gold:#C9A44C; --rule:rgba(244,241,234,.10);
+  --gutter:clamp(20px, 5vw, 80px);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:var(--ink); color:var(--paper);
+  font-family:'Inter', system-ui, sans-serif; font-weight:300; line-height:1.7;
+  min-height:100vh; display:grid; place-items:center; padding:var(--gutter);
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:60ch;text-align:center}
+img{display:block;margin:0 auto 34px;width:110px;height:auto}
+.code{
+  font-family:ui-monospace,'JetBrains Mono',monospace;
+  font-size:.68rem; letter-spacing:.24em; text-transform:uppercase; color:var(--gold);
+}
+h1{
+  font-family:'Bodoni Moda', Georgia, serif; font-weight:500;
+  text-transform:uppercase; line-height:1; letter-spacing:-.01em;
+  font-size:clamp(2rem,6vw,3.6rem); margin:18px 0 20px;
+}
+p{color:var(--muted);margin-bottom:12px}
+.links{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:34px}
+a.btn{
+  display:inline-flex; align-items:center; gap:10px;
+  font-family:ui-monospace,'JetBrains Mono',monospace;
+  font-size:.7rem; letter-spacing:.16em; text-transform:uppercase;
+  padding:13px 22px; border:1px solid var(--gold); border-radius:999px;
+  text-decoration:none; transition:background .3s,color .3s;
+}
+.solid{background:var(--gold);color:var(--ink)}
+.solid:hover{background:transparent;color:var(--gold)}
+.ghost{color:var(--gold)}
+.ghost:hover{background:var(--gold);color:var(--ink)}
+.foot{margin-top:46px;padding-top:22px;border-top:1px solid var(--rule);font-size:.8rem}
+.foot a{color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <img src="https://res.cloudinary.com/dcfagqjvf/image/upload/c_crop,x_392,y_114,w_1495,h_1228/f_auto,q_auto,w_240/v1795586308/hard-hitta-supplies/hhnoback.png" alt="Hard Hitta Supplies" width="240" height="198">
+  <span class="code">Error 404</span>
+  <h1>This One's Off the Shelf</h1>
+  <p>The page you're after has moved, sold out, or never existed. No harm done —
+  everything we actually stock is a click away.</p>
+  <div class="links">
+    <a class="btn solid" href="/menu">Browse the Live Menu →</a>
+    <a class="btn ghost" href="/">Back to Home →</a>
+  </div>
+  <div class="foot">
+    <p>165 Mississippi Street, San Francisco, CA 94107 ·
+    <a href="tel:+14152351914">(415) 235-1914</a></p>
+    <p><a href="/potrero-hill-dispensary">Visit the shop</a> ·
+    <a href="/delivery">Delivery</a></p>
+  </div>
+</div>
+</body>
+</html>
